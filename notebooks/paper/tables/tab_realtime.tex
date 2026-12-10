@@ -1,0 +1,20 @@
+\begin{tabular}{l*{4}{r}}
+\toprule
+ & \multicolumn{2}{c}{EW portfolio} & \multicolumn{2}{c}{10-year bond} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Revised & Real time & Revised & Real time \\
+\midrule
+PCA-8 + CP (LN) & $-$28.3 & $-$29.3 & $-$30.7 & $-$31.6 \\
+Elastic net & $-$2.4 & $-$3.4 & 6.0$^{**}$ & 4.3$^{**}$ \\
+GBRT & 9.8$^{***}$ & 6.5$^{**}$ & 14.1$^{***}$ & 12.3$^{**}$ \\
+Random forest & $-$1.3 & $-$14.1 & 13.1$^{***}$ & 3.2$^{**}$ \\
+Extra trees & 7.5$^{***}$ & $-$0.5 & 19.3$^{***}$ & 13.0$^{**}$ \\
+NN hybrid-3 (32,16,8) & $-$11.2 & $-$17.9 & 1.9$^{***}$ & $-$7.4 \\
+NN group-ensemble & 7.0$^{***}$ & 1.7$^{**}$ & 13.0$^{***}$ & 6.9$^{***}$ \\
+Combination & 2.1$^{***}$ & $-$4.4 & 12.2$^{***}$ & 7.0$^{**}$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Memo: forward spreads only (no macro data)}} \\
+Extra trees & \multicolumn{2}{c}{$-$6.6} & \multicolumn{2}{c}{$-$0.4} \\
+Combination & \multicolumn{2}{c}{$-$17.8} & \multicolumn{2}{c}{$-$6.6} \\
+\bottomrule
+\end{tabular}

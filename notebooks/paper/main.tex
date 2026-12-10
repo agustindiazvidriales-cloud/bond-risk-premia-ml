@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{threeparttable}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{ink}{HTML}{191919}
+\setstretch{1.12}
+\setlength{\parskip}{3pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlist{nosep,leftmargin=1.2em}
+\newcommand{\Roos}{R^2_{\mathrm{OOS}}}
+\bibliographystyle{apalike}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\small AI for Finance \quad$\cdot$\quad Final Capstone Project \quad$\cdot$\quad Type B: Replication}\\[2.2cm]
+{\LARGE\bfseries Bond Risk Premia with Machine Learning:\\[4pt] A Leakage-Free Replication and Out-of-Sample Extension\par}
+\vspace{1.4cm}
+{\large Agustin Diaz Vidriales\par}
+\vspace{0.3cm}
+{\normalsize Professor Josep Gisbert\par}
+\vspace{0.3cm}
+{\normalsize December 2026\par}
+\vspace{1.6cm}
+\begin{minipage}{0.86\textwidth}
+\small
+\textbf{Abstract.} \citet{bianchi2021} report that neural networks forecast one-year Treasury excess returns with out-of-sample $R^2$ of up to 34\%, a result later qualified by a corrigendum on look-ahead bias. I replicate their full model set with a leakage-free protocol (12-month target lag, embargoed validation, annual re-estimation) on US data for 1989--2017 and extend it to 2018--2025, German Bunds and real-time macro vintages. Under correct timing, 12 of 12 yield-curve models and 9 of 10 macro models fail to beat the historical mean; the best network attains 2.3\%. Switching on BBT's original timing raises $R^2$ by 14 percentage points on average. Replacing non-stationary forward-rate levels by forward spreads restores modest, stable predictability: macro-augmented extra trees and group-ensemble networks reach 16.4\% and 8.0\%, remain positive after 2018 and in Germany, but lose about 5 points with real-time data. Timing 10-year duration with the network raises the Sharpe ratio from 0.28 to 0.47 and adds 146 bp a year of certainty-equivalent return, with a break-even cost of 257 bp.
+
+\vspace{8pt}
+\raggedright
+\textbf{Keywords:} bond risk premia, term premium, machine learning, neural networks, look-ahead bias, real-time data.\\
+\textbf{Replicated paper:} Bianchi, B\"uchner and Tamoni (2021), \emph{Review of Financial Studies} 34(2), 1046--1089.\\
+\textbf{Code and data:} \url{https://github.com/agustindiazvidriales-cloud/bond-risk-premia-ml}\\
+\textbf{Run in Colab:} \href{https://colab.research.google.com/github/agustindiazvidriales-cloud/bond-risk-premia-ml/blob/main/notebooks/reproduce.ipynb}{\texttt{notebooks/reproduce.ipynb}} (reproduces every table and figure in about a minute).\\
+\textbf{Length:} 2,825 words in the main text (excluding abstract, tables, figures and annexes).
+\end{minipage}
+\vfill
+\end{titlepage}
+
+%%WORDCOUNT-START
+
+\section{Introduction and Business Problem}\label{sec:intro}
+
+Bond risk premia, the expected return on long-term government bonds over a short-term bond, drive the most important decision in fixed income: how much duration to hold. Pension funds and insurers set liability hedges on them, asset managers time duration with them, and central banks read them to separate expected policy rates from compensation for risk.
+
+\textbf{Financial objective.} The task is to forecast, at the end of each month $t$, the one-year excess log return of zero-coupon government bonds with maturities of 2 to 10 years, using only information available at $t$, and to convert the forecasts into a duration-timing rule. Success is defined in two layers: statistically, by the out-of-sample $\Roos$ relative to the historical mean with \citet{clark2007} tests; economically, by the certainty-equivalent gain of a mean-variance investor ($\gamma=5$), the Sharpe ratio, the maximum drawdown, turnover, and the transaction cost at which the gain disappears.
+
+\textbf{Why machine learning.} Classical models are linear in a handful of curve factors \citep{famabliss1987,cochrane2005} or in principal components of a macro panel \citep{ludvigson2009}. \citet[BBT]{bianchi2021} argue that the mapping from the yield curve and 128 macro series to risk premia is non-linear and high-dimensional, and report $\Roos$ of 20--34\% for neural networks, against negative values for principal-component regressions. The same issue of the journal, however, carries a corrigendum \citep{bianchi2021corr}: the original estimates used returns that were not yet observed at the forecast date.
+
+\textbf{This project} (Type B, replication) asks whether BBT's result survives an implementation that a portfolio manager could have run in real time, and whether it travels. I (i) re-implement the full BBT model set with an explicitly leakage-free protocol and show, by switching the timing on and off, how much of the original performance came from look-ahead; (ii) diagnose the main remaining error, non-stationary inputs, and fix it with a theory-consistent stationary representation; (iii) apply the models to three new contexts: the post-publication period 2018--2025, which contains the 2022 bond crash, German Bunds, and real-time macro vintages; and (iv) measure economic value net of trading costs.
+
+\section{Data and Methodology}\label{sec:data}
+
+\subsection{Data}
+\textbf{Yields.} For the United States I use the \citet{liu2021} zero-coupon Treasury curve, the dataset BBT use, monthly from 1971:08 (the first month with a 10-year yield) to 2025:12. For Germany I rebuild the zero-coupon curve of listed Federal securities from the Bundesbank's monthly \citet{svensson1994} parameters, 1972:09--2026:11; the published 1--10-year yields are reproduced exactly. Both curves are end-of-month, continuously compounded.
+
+\textbf{Macro panel.} The macro block is FRED-MD \citep{mccracken2016}: 126 series in eight groups (output, labour, housing, orders and inventories, money and credit, interest and exchange rates, prices, stock market), transformed to stationarity with the official codes. The replication uses the latest vintage (2026:10), as BBT use revised data. For the real-time analysis I collect all 327 monthly vintages from 1999:08 to 2026:10.
+
+\textbf{Targets and predictors.} With $p^{(n)}_t$ the log price of an $n$-year zero, the target is the one-year excess log return
+\begin{equation}
+xr^{(n)}_{t\to t+12} = p^{(n-1)}_{t+12} - p^{(n)}_t - y^{(1)}_t,\qquad n\in\{2,3,4,5,7,10\},
+\end{equation}
+and an equally weighted (EW) average across the six maturities. Following \citet{cochrane2005}, the term-structure inputs are the one-year yield and the forward rates $f^{(n)}_t=p^{(n-1)}_t-p^{(n)}_t$, $n=2,\dots,10$.
+
+\subsection{Leakage-free timing}
+Consecutive one-year returns share eleven months, so the target of origin $s$ is only observed at $s+12$. At each re-estimation date $T$ the training sample therefore contains origins $s\le T-12$. The original BBT results used origins up to $T-1$; their corrigendum \citep{bianchi2021corr} acknowledges that this used information not available at the forecast date. The in-sample block is split 85/15 in time order, as in BBT, and I drop the 11 observations between the training and validation blocks (an \emph{embargo}; \citealp{lopezdeprado2018}) so that no training target overlaps a validation target. Every scaling statistic, principal component, Cochrane--Piazzesi (CP) loading and hyperparameter uses only data available at $T$. Inputs are standardised with training moments and winsorised at $\pm5$ standard deviations; missing macro values (series that start late) are set to the training mean. Models are re-estimated every January and forecast the twelve monthly origins of that year; the out-of-sample (OOS) period starts in 1989:01, as in BBT.
+
+\textbf{Real time.} In the real-time design the forecast at origin $t$ uses vintage $t$, whose latest observation is month $t-1$ (a one-month publication lag; the ragged edge is filled with at most three months of carry-forward), and re-estimation at $T$ uses the full history of vintage $T$.
+
+\textbf{Stationary representation.} Forward rates are highly persistent and trended down over the OOS period (the one-year yield fell from 8.9\% in January 1989 to 0.1\% at its low), so models trained on 1970s--1980s levels must extrapolate. As a design remedy I replace the ten levels by the nine forward spreads $f^{(n)}_t-y^{(1)}_t$, which remove the level while keeping the slope and curvature information that theory links to term premia \citep{famabliss1987}.
+
+\subsection{Models}
+I estimate the BBT model set. With forward-rate information only: OLS on all forwards (the CP regression), principal-component regression with three factors (PCR-3), partial least squares (PLS-3), ridge, lasso and elastic net, gradient-boosted trees (GBRT), random forests (RF), extremely randomised trees (ET), and feed-forward networks with one, two and three hidden layers. With macro information added: the \citet{ludvigson2009} regression on eight macro principal components plus the CP factor, PLS-8, penalised regressions, the three tree ensembles, a ``hybrid'' network (macro inputs through three layers of 32, 16 and 8 ReLU units, forward rates linear in the output layer) and BBT's best model, the \emph{group-ensemble} network, which has one single-node sub-network per FRED-MD group and a three-node sub-network for forward rates, combined linearly in the output layer. I also report an equal-weight \emph{combination} of all forecasts in each set \citep{rapach2010}.
+
+Hyperparameters (penalties, tree depth, feature share, number of boosting rounds) are selected on the validation block; RF and ET use 300 trees. Each network is trained as an ensemble: a grid of L2 penalties $\{10^{-4},10^{-3},10^{-2}\}$ and dropout rates $\{0,0.2\}$, each with eight random initialisations (He), full-batch Adam and early stopping on validation loss; the forecast averages the eight members of the best configuration. All six maturities are forecast jointly; the full grids are listed in \texttt{config.py} and \texttt{models.py}.
+
+\subsection{Evaluation}
+\textbf{Statistical.} Forecasts are compared with the historical mean (HM) of realised excess returns, updated monthly, through $\Roos = 1-\sum(xr-\widehat{xr})^2/\sum(xr-\overline{xr})^2$ \citep{campbell2008}. Significance uses the one-sided \citet{clark2007} test with Newey--West standard errors (12 lags) for the overlap.
+
+\textbf{Economic.} A mean-variance investor with risk aversion $\gamma=5$ splits wealth between the $n$-year bond and the one-year bond, with weight $w_t=\widehat{xr}^{(n)}_t/(\gamma\hat\sigma^2_t)$ bounded in $[-1,2]$, as in BBT. The variance $\hat\sigma^2_t$ is an exponentially weighted variance (decay 0.05) of returns realised by $t$ \citep{thornton2012}; it is common to all models, so differences across strategies come only from the mean forecasts. Each month a one-year position is opened and held to maturity, so twelve overlapping cohorts coexist \citep{jegadeesh1993}; monthly returns are priced off the full curve. I report the annualised mean and volatility of the excess return over the one-year bond, the Sharpe ratio, the maximum drawdown, turnover (gross notional traded per year, including the monthly roll), the certainty-equivalent return gain over HM ($\Delta$CER) with a Diebold--Mariano-type test, and the \emph{break-even} one-way transaction cost that sets $\Delta$CER to zero.
+
+\section{Results and Interpretation}\label{sec:results}
+
+\subsection{Replication under leakage-free timing}
+Table~\ref{tab:rep} reports $\Roos$ over BBT's evaluation window, 1989--2017, next to the published EW figures. The replication fails in magnitude. With forward rates only, all 12 models have a negative EW $\Roos$: the one- and two-layer networks, which BBT rank first (23.0\% and 23.1\%), obtain $-$19.5\% and $-$17.6\%, and extra trees $-$59.4\%. Adding the macro panel helps the non-linear models, but 9 of the 10 models remain below the historical mean. Only BBT's preferred group-ensemble network beats it, with an EW $\Roos$ of 2.3\% (Clark--West $p=0.015$), positive but an order of magnitude below the 34.0\% reported. With macro data the extremes of BBT's ranking survive (group-ensemble network first, PLS last); the \emph{levels} do not.
+
+\begin{table}[t]
+\centering\small
+\caption{Replication: out-of-sample $R^2$ (\%), forecasts 1989:01--2017:12, leakage-free timing}\label{tab:rep}
+\resizebox{\textwidth}{!}{\input{tables/tab_replication.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} $\Roos$ relative to the recursive historical mean of one-year excess log returns of US zero-coupon bonds; EW is the equally weighted average of the six maturities. Inputs are forward-rate levels as in BBT. Models re-estimated every January with an 11-month embargo. Stars: Clark--West test (one-sided, Newey--West, 12 lags), $^{*}$10\%, $^{**}$5\%, $^{***}$1\%, shown for positive values. Last column: EW $\Roos$ published by BBT before the corrigendum.
+\end{minipage}
+\end{table}
+
+\subsection{How much of the original performance was look-ahead?}
+To isolate the error acknowledged in the corrigendum, I re-estimate a subset of models every month under two timings that differ only in the last eleven training origins: correct ($s\le T-12$, with embargo) and leaky ($s\le T-1$, no embargo), the original BBT timing. The extra eleven targets overlap the target being forecast, so a leaky model is partly fitted on the return it is asked to predict. Table~\ref{tab:leak} and Figure~\ref{fig:leak} show that leakage raises the EW $\Roos$ by 14 percentage points on average (between 2 and 28). It turns BBT's best model, the group-ensemble network, from a loser against the historical mean ($-$5.1\%) into a significant winner (13.7\%); that the same network scores 2.3\% in Table~\ref{tab:rep}, where it is re-estimated annually, shows how fragile small positive $\Roos$ are. Yet even with look-ahead no model exceeds 13.7\%, far below the 20--34\% published. Leakage explains part of the gap, not all of it.
+
+\begin{table}[t]
+\centering\small
+\caption{Look-ahead experiment: EW and 10-year $R^2_{\mathrm{OOS}}$ (\%), forecasts 1989--2017}\label{tab:leak}
+\input{tables/tab_leak.tex}
+\begin{minipage}{0.92\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Models re-estimated every month. \emph{Leaky}: training origins up to $T-1$, no embargo (BBT's original timing). \emph{Correct}: origins up to $T-12$ and 11-observation embargo. BBT: published values. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_leak.pdf}
+\caption{Effect of look-ahead on the EW out-of-sample $R^2$, same models, same data, only the training-sample timing differs.}\label{fig:leak}
+\end{figure}
+
+The second source is non-stationarity. The one-year yield averaged 8.4\% in the first training window (1971--1988) and 3.3\% over 1989--2017, and the 10-year excess return $-$0.8\% and 4.3\%. Forecasts from rate \emph{levels} are therefore extrapolations outside the training range, and tree ensembles, which cannot extrapolate, suffer most.
+
+\subsection{Stationary inputs and three new contexts}
+Table~\ref{tab:ext} replaces levels by forward spreads, a single design change applied unchanged to every later test. Over 1989--2017 the macro-augmented extra trees improve from $-$6.6\% to 16.4\%, the group-ensemble network from 2.3\% to 8.0\% and the forecast combination to 7.8\%. Curve-only models stay weak (extra trees 2.8\%).
+
+\textbf{Post-publication period.} In 2018--2024, which BBT could not see and which includes the fastest tightening cycle in four decades and the 2022 sell-off, the macro models remain positive: extra trees 6.7\%, the group-ensemble network 8.6\%, the combination 6.9\%. Figure~\ref{fig:cumsse} shows where the gains come from: the 10-year advantage builds in the early 1990s and after 2008, while for the 2-year bond the models lose ground at the zero lower bound, when a steep curve signalled short-maturity premia that did not materialise.
+
+\textbf{German Bunds.} Germany was never used in any design decision. Levels fail as in the US (extra trees $-$54.1\%), spreads succeed (extra trees 13.8\%, combination 6.8\%; 17.4\% with US macro data as a proxy for global conditions). The very high German $\Roos$ after 2018 (combination 21.7\%) partly reflects a weak benchmark: the historical mean, built on three decades of falling yields, kept forecasting positive premia through negative rates and the 2022 sell-off.
+
+\textbf{Stability.} The macro-augmented extra trees and group-ensemble network are positive in each of four subperiods (Annex Table~\ref{tab:sub}); curve-only models change sign across decades. In the 36 recession months, the network's $\Roos$ falls to $-$16.3\% while extra trees stay at 10.0\% (Annex Table~\ref{tab:cycle}).
+
+\begin{table}[t]
+\centering\small
+\caption{Stationary inputs, post-publication period and German Bunds: EW $R^2_{\mathrm{OOS}}$ (\%)}\label{tab:ext}
+\input{tables/tab_extensions.tex}
+\begin{minipage}{0.97\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} \emph{Levels}: one-year yield and forward rates (BBT). \emph{Spreads}: forward rates minus the one-year yield. Periods refer to forecast origins. German macro inputs are the US FRED-MD panel. Combination: equal-weight average of all models in the panel. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_cumsse.pdf}
+\caption{Cumulative squared-error advantage over the historical mean, US, forward-spread design. Rising lines mean the model is outperforming. Shaded: NBER recessions.}\label{fig:cumsse}
+\end{figure}
+
+\subsection{Real-time macro data}
+Revised macro data contain information that did not exist at the forecast date. Table~\ref{tab:rt} re-runs the macro models from 2000 with the vintage available at each origin. The EW $\Roos$ falls by 5.4 percentage points on average and the 10-year $\Roos$ by 5.1: the group-ensemble network drops from 7.0\% to 1.7\% and extra trees from 7.5\% to $-$0.5\%; GBRT keeps the highest real-time $\Roos$ (6.5\%). For the 10-year bond, 5 of 7 models remain positive. Part of the macro gain is a revision artefact, in line with \citet{ghysels2018}.
+
+\begin{table}[t]
+\centering\small
+\caption{Revised versus real-time macro data: $R^2_{\mathrm{OOS}}$ (\%), forecasts 2000:01--2024:12}\label{tab:rt}
+\input{tables/tab_realtime.tex}
+\begin{minipage}{0.75\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forward-spread design. \emph{Revised}: FRED-MD vintage 2026:10. \emph{Real time}: at each origin the vintage published that month (latest observation one month earlier). Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\subsection{Economic value}
+Table~\ref{tab:econ} turns 10-year forecasts into duration positions. Over 1990--2025 the historical-mean investor earns a Sharpe ratio of 0.28. The group-ensemble network raises it to 0.47, adds 146 basis points (bp) a year of certainty-equivalent return ($p=0.048$) and cuts the maximum drawdown from 22\% to 16\%. Its break-even cost, 257 bp per unit traded, is far above the few basis points that trading Treasury notes costs; at 5 bp the gain is still 143 bp. Extra trees with macro data deliver a similar gain (171 bp) with higher volatility.
+
+The 2019--2025 window is the real test. Buy-and-hold lost 385 bp a year relative to the benchmark, and the linear and one-layer forward-rate models lost 196--328 bp. The macro-augmented extra trees and network gained 99 and 110 bp, largely because the positions opened in 2021 carried about half the benchmark's duration (average weight 0.44 against 0.82) into the 2022 sell-off (Figure~\ref{fig:strategy}). In Germany, extra trees raise the Sharpe ratio from 0.33 to 0.65 and the maximum drawdown falls from 40\% to 18\%. Over the full sample there is no meaningful value at the 2-year maturity (Annex Table~\ref{tab:econ2}), where premia are small relative to forecast noise.
+
+\textbf{What the network uses.} Gradient-based sensitivities (Figure~\ref{fig:imp}) attribute 30\% of the group-ensemble's input sensitivity to the forward spreads, 18\% to the labour market and 15\% to interest and exchange rates, with no group dominating in any year. This is consistent with the counter-cyclical premium of \citet{ludvigson2009}, whose real-activity factor loads on employment.
+
+\begin{table}[t]
+\centering\small
+\caption{Economic value: mean-variance timing of the 10-year bond ($\gamma=5$)}\label{tab:econ}
+\resizebox{\textwidth}{!}{\input{tables/tab_econ_10y.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forward-spread design. Returns in excess of the one-year bond, annualised; twelve overlapping one-year cohorts. Turnover: gross notional traded per year. $\Delta$CER$_0$: certainty-equivalent gain over the historical-mean (HM) strategy before costs, with one-sided Diebold--Mariano-type test (Newey--West, 12 lags). Break-even: one-way cost (bp of notional) at which $\Delta$CER is zero; $>$500 means the strategy trades less than HM, so costs widen its advantage. Buy \& hold: constant weight of one.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_strategy.pdf}
+\caption{Cumulative excess return of 10-year bond timing strategies, US, 1990--2025, before costs. Shaded: NBER recessions.}\label{fig:strategy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_importance.pdf}
+\caption{Share of input sensitivity (mean absolute gradient) of the group-ensemble network by input group, US, forward spreads and macro data, by re-estimation year.}\label{fig:imp}
+\end{figure}
+
+\section{Critical Analysis and Responsible Use}\label{sec:critical}
+
+\textbf{How fair is the replication?} The published description leaves several choices open (search grids, epochs, initialisation, the exact macro vintage), and I fixed them before looking at out-of-sample results. My numbers could therefore differ from BBT's for reasons other than look-ahead. The leakage experiment is immune to this objection: it holds every such choice fixed and changes only the timing, so its conclusion, that look-ahead inflates $\Roos$ by about 14 points on average, does not depend on them.
+
+\textbf{Researcher degrees of freedom.} The forward-spread design was adopted \emph{after} seeing levels fail in 1989--2017, which is a form of data snooping. Three safeguards limit the damage: it is a single, theory-motivated change rather than a search; it was then applied without modification to three samples that played no role in the design (US 2018--2024, German Bunds and real-time vintages); and the equal-weight combination, which needs no model selection, is reported throughout. Even so, with some twenty models, several samples and maturities, a few significance stars are expected by chance, and the post-publication window holds only seven non-overlapping annual returns. The evidence after 2018 is encouraging, not conclusive.
+
+\textbf{Regime dependence.} The gains are concentrated in a few episodes (the early 1990s, 2008--2011 and 2021--2022) and the network fails in recessions. Figure~\ref{fig:cumsse} shows that a sound model can trail the benchmark for years, as at the 2-year maturity after 2008. An investor must be able to tolerate long flat periods, and the German post-2018 results show that a high $\Roos$ can reflect a broken benchmark as much as a good model.
+
+\textbf{Implementation.} The strategy uses fitted zero-coupon curves; tradable bonds carry coupons, and fitting error can create apparent predictability \citep{cochrane2005}. Weights between $-1$ and $2$ imply shorting and leverage, best implemented with futures, whose margin and funding costs are only approximated. Turnover is low (one to two times the notional per year), so plausible costs do not overturn the results.
+
+\textbf{Model risk and governance.} Under supervisory guidance on model risk \citep{sr117}, a model that drives duration decisions needs conceptual soundness, ongoing monitoring and outcomes analysis. In practice: (i) use the forecast as a bounded tilt around the strategic duration, not as a replacement for it; (ii) monitor the cumulative squared-error and certainty-equivalent gap against the historical mean, with pre-agreed thresholds for review; (iii) keep seed ensembles and sensitivity attributions (Figure~\ref{fig:imp}) so that each signal can be explained to an investment committee; and (iv) time-stamp every input by vintage, since the real-time test shows that revised data overstate performance.
+
+\textbf{Ethics.} The data are public and aggregate and contain no personal information. The main ethical risk is a misleading backtest: an $\Roos$ of 20--30\% that relies on look-ahead could lead fiduciaries, such as pension funds, to take duration risk on behalf of beneficiaries who bear the losses. The remedy is transparency: public code, an explicit leakage switch and real-time tests.
+
+\section{Conclusion}\label{sec:conclusion}
+BBT's headline result does not survive a leakage-free implementation: under correct timing almost every model forecasts one-year Treasury returns worse than the historical mean. Look-ahead inflates the out-of-sample $R^2$ by about 14 percentage points, and non-stationary inputs explain much of the rest. Machine learning is not without value, however. With stationary forward spreads, macro-augmented extra trees and BBT's group-ensemble network deliver positive and stable $\Roos$, keep it after 2018 and travel to German Bunds; real-time data cut the gain but do not eliminate it for the 10-year bond. Economically, timing 10-year duration adds roughly 102--171 bp a year of certainty-equivalent return, survives realistic costs and limited the 2022 loss. The business recommendation is to use such models as a monitored, bounded tilt on long-maturity duration, with real-time inputs and forecast combination, and not to time short maturities. Natural next steps are a German real-time macro panel and a longer post-publication sample.
+
+
+\section*{Use of Generative AI}
+In line with the course policy, I declare that Claude (Anthropic) was used throughout the project: to search and summarise the literature (including the original paper, its corrigendum and the Erasmus replication thesis), to write and debug the Python code, to run the estimation, and to draft and edit the text of this manuscript. I defined the project scope and the main design choices, reviewed the code, the results and their interpretation, and take full responsibility for everything submitted.
+
+
+%%WORDCOUNT-END
+
+\bibliography{references}
+
+
+\clearpage
+\appendix
+\section*{Annex}
+\addcontentsline{toc}{section}{Annex}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Full results, United States, forward-spread design: $R^2_{\mathrm{OOS}}$ (\%) by maturity}\label{tab:full}
+\input{tables/tab_annex_full_us.tex}
+\begin{minipage}{0.9\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forecast origins 1989:01--2024:12 (real-time panel: 2000:01--2024:12). Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Full results, German Bunds, forward-spread design: $R^2_{\mathrm{OOS}}$ (\%) by maturity}\label{tab:fullde}
+\input{tables/tab_annex_full_de.tex}
+\begin{minipage}{0.9\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forecast origins 1989:01--2025:11. Macro inputs are the US FRED-MD panel. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Robustness by subperiod: EW $R^2_{\mathrm{OOS}}$ (\%), US, forward-spread design}\label{tab:sub}
+\input{tables/tab_annex_subperiods.tex}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Expansions versus NBER recessions: $R^2_{\mathrm{OOS}}$ (\%), US, forward-spread design, 1989--2024}\label{tab:cycle}
+\input{tables/tab_annex_cycle.tex}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Economic value: mean-variance timing of the 2-year bond ($\gamma=5$)}\label{tab:econ2}
+\resizebox{\textwidth}{!}{\input{tables/tab_econ_2y.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} As in Table~\ref{tab:econ}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Reproducibility map: how each result is produced}\label{tab:map}
+\begin{tabular}{p{0.24\textwidth}p{0.36\textwidth}p{0.32\textwidth}}
+\toprule
+Output & Generating code & Stored inputs \\
+\midrule
+Data panels & \texttt{data.build\_processed()} & \texttt{data/raw} $\rightarrow$ \texttt{data/processed} \\
+All forecasts & \texttt{run\_all.py -{}-forecast all} (\texttt{backtest.run}) & \texttt{results/forecasts/*.csv.gz} \\
+Table~\ref{tab:rep} & \texttt{report.table\_replication} & \texttt{US\_yields}, \texttt{US\_macro} \\
+Table~\ref{tab:leak}, Figure~\ref{fig:leak} & \texttt{report.table\_leak}, \texttt{fig\_leak} & \texttt{US\_leak*}, \texttt{US\_leakmacro*} \\
+Table~\ref{tab:ext} & \texttt{report.table\_extensions} & \texttt{US\_*}, \texttt{DE\_*} \\
+Table~\ref{tab:rt} & \texttt{report.table\_realtime} & \texttt{US\_macro\_rt\_spread} \\
+Tables~\ref{tab:econ}, \ref{tab:econ2}, Figure~\ref{fig:strategy} & \texttt{report.table\_econ}, \texttt{fig\_strategy} & \texttt{*\_spread} \\
+Figure~\ref{fig:cumsse} & \texttt{report.fig\_cumsse} & \texttt{US\_*\_spread} \\
+Figure~\ref{fig:imp} & \texttt{report.fig\_importance} & \texttt{US\_macro\_spread\_diag} \\
+Tables~\ref{tab:full}--\ref{tab:cycle} & \texttt{report.annex\_*} & \texttt{*\_spread} \\
+Numbers in the text & \texttt{report.build\_all}, \texttt{paper.render} & \texttt{results/key\_numbers.json} \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.92\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} \texttt{python run\_all.py} rebuilds every table, figure and number of this document from the stored forecasts in under a minute; \texttt{-{}-forecast all} re-estimates every model (a few CPU-hours) and \texttt{-{}-download -{}-data} rebuilds the data from the original sources. Every number quoted in the text is inserted from \texttt{key\_numbers.json}, so text and code cannot diverge. Random seeds are fixed in \texttt{config.py}.
+\end{minipage}
+\end{table}
+
+\end{document}
