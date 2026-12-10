@@ -7,6 +7,8 @@ Machine Learning*, Review of Financial Studies 34(2), 1046-1089 (paper no. 67 of
 The manuscript is in [`paper/main.pdf`](paper/main.pdf). Every table, figure and number in it is
 produced by the code in this repository.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/agustindiazvidriales-cloud/bond-risk-premia-ml/blob/main/notebooks/reproduce.ipynb)
+
 ## What the project does
 
 1. **Replication.** Re-implements the paper's full model set (PCA/PLS regressions, ridge, lasso,
@@ -38,14 +40,16 @@ produced by the code in this repository.
 ## Quick start
 
 ```bash
+git clone https://github.com/agustindiazvidriales-cloud/bond-risk-premia-ml.git
+cd bond-risk-premia-ml
 pip install -r requirements.txt
 python run_all.py                  # tables, figures, key numbers and the PDF from stored forecasts (~1 min)
 python run_all.py --forecast all   # re-estimate every model in every specification (a few CPU-hours)
 python run_all.py --download --data --no-report   # rebuild the data snapshot from the raw sources
 ```
 
-On Google Colab, open [`notebooks/reproduce.ipynb`](notebooks/reproduce.ipynb), set the repository
-URL in the first cell and run all cells. Flags in the notebook choose between the fast path and a
+On Google Colab, open the notebook with the badge above ([direct link](https://colab.research.google.com/github/agustindiazvidriales-cloud/bond-risk-premia-ml/blob/main/notebooks/reproduce.ipynb)) and choose
+*Runtime > Run all*. Flags in the notebook choose between the fast path and a
 full re-estimation from raw data.
 
 ## Repository layout

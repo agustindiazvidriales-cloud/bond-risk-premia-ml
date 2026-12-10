@@ -48,9 +48,11 @@
 \textbf{Abstract.} \citet{bianchi2021} report that neural networks forecast one-year Treasury excess returns with out-of-sample $R^2$ of up to 34\%, a result later qualified by a corrigendum on look-ahead bias. I replicate their full model set with a leakage-free protocol (12-month target lag, embargoed validation, annual re-estimation) on US data for 1989--2017 and extend it to 2018--2025, German Bunds and real-time macro vintages. Under correct timing, 12 of 12 yield-curve models and 9 of 10 macro models fail to beat the historical mean; the best network attains 2.3\%. Switching on BBT's original timing raises $R^2$ by 14 percentage points on average. Replacing non-stationary forward-rate levels by forward spreads restores modest, stable predictability: macro-augmented extra trees and group-ensemble networks reach 16.4\% and 8.0\%, remain positive after 2018 and in Germany, but lose about 5 points with real-time data. Timing 10-year duration with the network raises the Sharpe ratio from 0.28 to 0.47 and adds 146 bp a year of certainty-equivalent return, with a break-even cost of 257 bp.
 
 \vspace{8pt}
+\raggedright
 \textbf{Keywords:} bond risk premia, term premium, machine learning, neural networks, look-ahead bias, real-time data.\\
 \textbf{Replicated paper:} Bianchi, B\"uchner and Tamoni (2021), \emph{Review of Financial Studies} 34(2), 1046--1089.\\
-\textbf{Code and data:} reproducible repository \texttt{bond-risk-premia-ml} (Python; Colab notebook included).\\
+\textbf{Code and data:} \url{https://github.com/agustindiazvidriales-cloud/bond-risk-premia-ml}\\
+\textbf{Run in Colab:} \href{https://colab.research.google.com/github/agustindiazvidriales-cloud/bond-risk-premia-ml/blob/main/notebooks/reproduce.ipynb}{\texttt{notebooks/reproduce.ipynb}} (reproduces every table and figure in about a minute).\\
 \textbf{Length:} 2,825 words in the main text (excluding abstract, tables, figures and annexes).
 \end{minipage}
 \vfill
