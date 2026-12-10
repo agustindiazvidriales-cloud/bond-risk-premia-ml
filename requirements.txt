@@ -1,0 +1,10 @@
+# Tested with: Python 3.13, numpy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1,
+# scipy 1.18.1, matplotlib 3.11.2, torch 2.15.0 (CPU), openpyxl 3.1.5.
+# Lower bounds below are the oldest versions the code is written against.
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+torch>=2.2
+openpyxl>=3.1

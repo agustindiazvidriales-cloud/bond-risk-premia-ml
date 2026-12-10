@@ -1,0 +1,71 @@
+
+\clearpage
+\appendix
+\section*{Annex}
+\addcontentsline{toc}{section}{Annex}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Full results, United States, forward-spread design: $R^2_{\mathrm{OOS}}$ (\%) by maturity}\label{tab:full}
+\input{tables/tab_annex_full_us.tex}
+\begin{minipage}{0.9\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forecast origins 1989:01--2024:12 (real-time panel: 2000:01--2024:12). Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Full results, German Bunds, forward-spread design: $R^2_{\mathrm{OOS}}$ (\%) by maturity}\label{tab:fullde}
+\input{tables/tab_annex_full_de.tex}
+\begin{minipage}{0.9\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forecast origins 1989:01--2025:11. Macro inputs are the US FRED-MD panel. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Robustness by subperiod: EW $R^2_{\mathrm{OOS}}$ (\%), US, forward-spread design}\label{tab:sub}
+\input{tables/tab_annex_subperiods.tex}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Expansions versus NBER recessions: $R^2_{\mathrm{OOS}}$ (\%), US, forward-spread design, 1989--2024}\label{tab:cycle}
+\input{tables/tab_annex_cycle.tex}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Economic value: mean-variance timing of the 2-year bond ($\gamma=5$)}\label{tab:econ2}
+\resizebox{\textwidth}{!}{\input{tables/tab_econ_2y.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} As in Table~\ref{tab:econ}.
+\end{minipage}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\caption{Reproducibility map: how each result is produced}\label{tab:map}
+\begin{tabular}{p{0.24\textwidth}p{0.36\textwidth}p{0.32\textwidth}}
+\toprule
+Output & Generating code & Stored inputs \\
+\midrule
+Data panels & \texttt{data.build\_processed()} & \texttt{data/raw} $\rightarrow$ \texttt{data/processed} \\
+All forecasts & \texttt{run\_all.py -{}-forecast all} (\texttt{backtest.run}) & \texttt{results/forecasts/*.csv.gz} \\
+Table~\ref{tab:rep} & \texttt{report.table\_replication} & \texttt{US\_yields}, \texttt{US\_macro} \\
+Table~\ref{tab:leak}, Figure~\ref{fig:leak} & \texttt{report.table\_leak}, \texttt{fig\_leak} & \texttt{US\_leak*}, \texttt{US\_leakmacro*} \\
+Table~\ref{tab:ext} & \texttt{report.table\_extensions} & \texttt{US\_*}, \texttt{DE\_*} \\
+Table~\ref{tab:rt} & \texttt{report.table\_realtime} & \texttt{US\_macro\_rt\_spread} \\
+Tables~\ref{tab:econ}, \ref{tab:econ2}, Figure~\ref{fig:strategy} & \texttt{report.table\_econ}, \texttt{fig\_strategy} & \texttt{*\_spread} \\
+Figure~\ref{fig:cumsse} & \texttt{report.fig\_cumsse} & \texttt{US\_*\_spread} \\
+Figure~\ref{fig:imp} & \texttt{report.fig\_importance} & \texttt{US\_macro\_spread\_diag} \\
+Tables~\ref{tab:full}--\ref{tab:cycle} & \texttt{report.annex\_*} & \texttt{*\_spread} \\
+Numbers in the text & \texttt{report.build\_all}, \texttt{paper.render} & \texttt{results/key\_numbers.json} \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.92\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} \texttt{python run\_all.py} rebuilds every table, figure and number of this document from the stored forecasts in under a minute; \texttt{-{}-forecast all} re-estimates every model (a few CPU-hours) and \texttt{-{}-download -{}-data} rebuilds the data from the original sources. Every number quoted in the text is inserted from \texttt{key\_numbers.json}, so text and code cannot diverge. Random seeds are fixed in \texttt{config.py}.
+\end{minipage}
+\end{table}

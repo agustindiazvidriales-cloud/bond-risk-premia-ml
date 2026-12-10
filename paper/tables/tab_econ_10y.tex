@@ -1,0 +1,39 @@
+\begin{tabular}{l*{7}{r}}
+\toprule
+Strategy & Mean & Vol & Sharpe & Max DD & Turnover & $\Delta$CER$_0$ & Break-even \\
+ & (\%) & (\%) & & (\%) & (\(\times\)/yr) & (bp) & (bp) \\
+\midrule
+\multicolumn{8}{l}{\emph{United States, 1990--2025}} \\
+HM & 1.8 & 6.5 & 0.28 & 21.6 & 1.2 & -- & -- \\
+PCR-3 [fwd] & 3.1 & 7.6 & 0.41 & 29.2 & 1.7 & 88 & 185 \\
+Extra trees [fwd] & 3.4 & 8.2 & 0.42 & 22.3 & 1.5 & 102 & 366 \\
+NN-1 (3) [fwd] & 2.2 & 6.5 & 0.34 & 22.3 & 1.4 & 39 & 228 \\
+Combination [fwd] & 2.2 & 6.5 & 0.34 & 24.1 & 1.4 & 39 & 226 \\
+Buy \& hold & 3.1 & 8.6 & 0.36 & 31.2 & 2.0 & 52 & 66 \\
+Extra trees [fwd+macro] & 5.5 & 10.9 & 0.50 & 21.4 & 2.1 & 171$^{*}$ & 195 \\
+NN group-ensemble [fwd+macro] & 4.1 & 8.7 & 0.47 & 16.3 & 1.8 & 146$^{**}$ & 257 \\
+Combination [fwd+macro] & 5.2 & 10.8 & 0.48 & 22.6 & 2.1 & 147 & 163 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{United States, 2019--2025}} \\
+HM & 0.7 & 7.6 & 0.10 & 21.6 & 1.6 & -- & -- \\
+PCR-3 [fwd] & $-$2.8 & 6.9 & $-$0.41 & 24.0 & 1.4 & $-$328 & 0 \\
+Extra trees [fwd] & 1.3 & 6.2 & 0.21 & 13.5 & 1.3 & 100 & $>$500 \\
+NN-1 (3) [fwd] & $-$2.2 & 4.3 & $-$0.50 & 17.9 & 1.0 & $-$196 & 0 \\
+Combination [fwd] & $-$2.3 & 5.6 & $-$0.42 & 20.9 & 1.1 & $-$240 & 0 \\
+Buy \& hold & $-$2.4 & 9.2 & $-$0.26 & 31.2 & 2.0 & $-$385 & 0 \\
+Extra trees [fwd+macro] & 2.2 & 8.6 & 0.25 & 21.4 & 1.9 & 99 & 477 \\
+NN group-ensemble [fwd+macro] & 1.0 & 4.7 & 0.21 & 13.3 & 1.2 & 110 & $>$500 \\
+Combination [fwd+macro] & $-$0.1 & 5.7 & $-$0.02 & 17.1 & 1.2 & $-$25 & 0 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Germany, 1990--2025}} \\
+HM & 3.3 & 9.9 & 0.33 & 39.6 & 2.6 & -- & -- \\
+PCR-3 [fwd] & 3.3 & 6.9 & 0.48 & 34.3 & 1.8 & 128 & $>$500 \\
+Extra trees [fwd] & 4.8 & 7.3 & 0.65 & 17.7 & 1.9 & 260$^{*}$ & $>$500 \\
+NN-1 (3) [fwd] & 2.6 & 8.4 & 0.30 & 36.9 & 2.0 & $-$4 & 0 \\
+Combination [fwd] & 3.0 & 7.9 & 0.38 & 35.8 & 1.9 & 60 & $>$500 \\
+Buy \& hold & 2.9 & 6.8 & 0.43 & 25.6 & 2.0 & 95 & $>$500 \\
+Extra trees [fwd+macro] & 5.7 & 8.7 & 0.66 & 26.3 & 2.4 & 304$^{**}$ & $>$500 \\
+NN group-ensemble [fwd+macro] & 4.0 & 8.7 & 0.46 & 32.0 & 2.3 & 127$^{**}$ & $>$500 \\
+Combination [fwd+macro] & 4.8 & 8.8 & 0.54 & 26.5 & 2.3 & 201$^{*}$ & $>$500 \\
+\bottomrule
+\end{tabular}

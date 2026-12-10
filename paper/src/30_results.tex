@@ -1,0 +1,97 @@
+\section{Results and Interpretation}\label{sec:results}
+
+\subsection{Replication under leakage-free timing}
+Table~\ref{tab:rep} reports $\Roos$ over BBT's evaluation window, 1989--2017, next to the published EW figures. The replication fails in magnitude. With forward rates only, all <<rep_y_n_negative_EW:.0f>> models have a negative EW $\Roos$: the one- and two-layer networks, which BBT rank first (<<bbt|NN-1 (3)|EW>>\% and <<bbt|NN-2 (7,7)|EW>>\%), obtain <<rep_y|NN-1 (3)|EW>>\% and <<rep_y|NN-2 (7,7)|EW>>\%, and extra trees <<rep_y|Extra trees|EW>>\%. Adding the macro panel helps the non-linear models, but <<rep_m_n_negative_EW:.0f>> of the 10 models remain below the historical mean. Only BBT's preferred group-ensemble network beats it, with an EW $\Roos$ of <<rep_m|NN group-ensemble|EW>>\% (Clark--West $p=<<rep_m|NN group-ensemble|p_EW:.3f>>$), positive but an order of magnitude below the <<bbt|NN group-ensemble|EW>>\% reported. With macro data the extremes of BBT's ranking survive (group-ensemble network first, PLS last); the \emph{levels} do not.
+
+\begin{table}[t]
+\centering\small
+\caption{Replication: out-of-sample $R^2$ (\%), forecasts 1989:01--2017:12, leakage-free timing}\label{tab:rep}
+\resizebox{\textwidth}{!}{\input{tables/tab_replication.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} $\Roos$ relative to the recursive historical mean of one-year excess log returns of US zero-coupon bonds; EW is the equally weighted average of the six maturities. Inputs are forward-rate levels as in BBT. Models re-estimated every January with an 11-month embargo. Stars: Clark--West test (one-sided, Newey--West, 12 lags), $^{*}$10\%, $^{**}$5\%, $^{***}$1\%, shown for positive values. Last column: EW $\Roos$ published by BBT before the corrigendum.
+\end{minipage}
+\end{table}
+
+\subsection{How much of the original performance was look-ahead?}
+To isolate the error acknowledged in the corrigendum, I re-estimate a subset of models every month under two timings that differ only in the last eleven training origins: correct ($s\le T-12$, with embargo) and leaky ($s\le T-1$, no embargo), the original BBT timing. The extra eleven targets overlap the target being forecast, so a leaky model is partly fitted on the return it is asked to predict. Table~\ref{tab:leak} and Figure~\ref{fig:leak} show that leakage raises the EW $\Roos$ by <<leak|avg_gap_EW:.0f>> percentage points on average (between <<leak|min_gap_EW:.0f>> and <<leak|max_gap_EW:.0f>>). It turns BBT's best model, the group-ensemble network, from a loser against the historical mean (<<leak|NN group-ensemble|Fwd + macro|correct_EW>>\%) into a significant winner (<<leak|NN group-ensemble|Fwd + macro|leaky_EW>>\%); that the same network scores <<rep_m|NN group-ensemble|EW>>\% in Table~\ref{tab:rep}, where it is re-estimated annually, shows how fragile small positive $\Roos$ are. Yet even with look-ahead no model exceeds <<leak|max_leaky_EW>>\%, far below the 20--34\% published. Leakage explains part of the gap, not all of it.
+
+\begin{table}[t]
+\centering\small
+\caption{Look-ahead experiment: EW and 10-year $R^2_{\mathrm{OOS}}$ (\%), forecasts 1989--2017}\label{tab:leak}
+\input{tables/tab_leak.tex}
+\begin{minipage}{0.92\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Models re-estimated every month. \emph{Leaky}: training origins up to $T-1$, no embargo (BBT's original timing). \emph{Correct}: origins up to $T-12$ and 11-observation embargo. BBT: published values. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_leak.pdf}
+\caption{Effect of look-ahead on the EW out-of-sample $R^2$, same models, same data, only the training-sample timing differs.}\label{fig:leak}
+\end{figure}
+
+The second source is non-stationarity. The one-year yield averaged <<data|US|y1_pre>>\% in the first training window (1971--1988) and <<data|US|y1_oos>>\% over 1989--2017, and the 10-year excess return <<data|US|mean10_pre>>\% and <<data|US|mean10_oos>>\%. Forecasts from rate \emph{levels} are therefore extrapolations outside the training range, and tree ensembles, which cannot extrapolate, suffer most.
+
+\subsection{Stationary inputs and three new contexts}
+Table~\ref{tab:ext} replaces levels by forward spreads, a single design change applied unchanged to every later test. Over 1989--2017 the macro-augmented extra trees improve from <<ext|macro|Extra trees|US 1989--2017|Levels|EW>>\% to <<ext|macro|Extra trees|US 1989--2017|Spreads|EW>>\%, the group-ensemble network from <<ext|macro|NN group-ensemble|US 1989--2017|Levels|EW>>\% to <<ext|macro|NN group-ensemble|US 1989--2017|Spreads|EW>>\% and the forecast combination to <<ext|macro|Combination|US 1989--2017|Spreads|EW>>\%. Curve-only models stay weak (extra trees <<ext|yields|Extra trees|US 1989--2017|Spreads|EW>>\%).
+
+\textbf{Post-publication period.} In 2018--2024, which BBT could not see and which includes the fastest tightening cycle in four decades and the 2022 sell-off, the macro models remain positive: extra trees <<ext|macro|Extra trees|US 2018--2024|Spreads|EW>>\%, the group-ensemble network <<ext|macro|NN group-ensemble|US 2018--2024|Spreads|EW>>\%, the combination <<ext|macro|Combination|US 2018--2024|Spreads|EW>>\%. Figure~\ref{fig:cumsse} shows where the gains come from: the 10-year advantage builds in the early 1990s and after 2008, while for the 2-year bond the models lose ground at the zero lower bound, when a steep curve signalled short-maturity premia that did not materialise.
+
+\textbf{German Bunds.} Germany was never used in any design decision. Levels fail as in the US (extra trees <<ext|yields|Extra trees|Germany 1989--2025|Levels|EW>>\%), spreads succeed (extra trees <<ext|yields|Extra trees|Germany 1989--2025|Spreads|EW>>\%, combination <<ext|yields|Combination|Germany 1989--2025|Spreads|EW>>\%; <<ext|macro|Extra trees|Germany 1989--2025|Spreads|EW>>\% with US macro data as a proxy for global conditions). The very high German $\Roos$ after 2018 (combination <<ext|yields|Combination|Germany 2018--2025|Spreads|EW>>\%) partly reflects a weak benchmark: the historical mean, built on three decades of falling yields, kept forecasting positive premia through negative rates and the 2022 sell-off.
+
+\textbf{Stability.} The macro-augmented extra trees and group-ensemble network are positive in each of four subperiods (Annex Table~\ref{tab:sub}); curve-only models change sign across decades. In the <<cycle|US_macro_spread|n_rec:.0f>> recession months, the network's $\Roos$ falls to <<cycle|US_macro_spread|NN group-ensemble|rec_EW>>\% while extra trees stay at <<cycle|US_macro_spread|Extra trees|rec_EW>>\% (Annex Table~\ref{tab:cycle}).
+
+\begin{table}[t]
+\centering\small
+\caption{Stationary inputs, post-publication period and German Bunds: EW $R^2_{\mathrm{OOS}}$ (\%)}\label{tab:ext}
+\input{tables/tab_extensions.tex}
+\begin{minipage}{0.97\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} \emph{Levels}: one-year yield and forward rates (BBT). \emph{Spreads}: forward rates minus the one-year yield. Periods refer to forecast origins. German macro inputs are the US FRED-MD panel. Combination: equal-weight average of all models in the panel. Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_cumsse.pdf}
+\caption{Cumulative squared-error advantage over the historical mean, US, forward-spread design. Rising lines mean the model is outperforming. Shaded: NBER recessions.}\label{fig:cumsse}
+\end{figure}
+
+\subsection{Real-time macro data}
+Revised macro data contain information that did not exist at the forecast date. Table~\ref{tab:rt} re-runs the macro models from 2000 with the vintage available at each origin. The EW $\Roos$ falls by <<rt|avg_drop_EW:.1f>> percentage points on average and the 10-year $\Roos$ by <<rt|avg_drop_10:.1f>>: the group-ensemble network drops from <<rt|NN group-ensemble|revised_EW>>\% to <<rt|NN group-ensemble|rt_EW>>\% and extra trees from <<rt|Extra trees|revised_EW>>\% to <<rt|Extra trees|rt_EW>>\%; GBRT keeps the highest real-time $\Roos$ (<<rt|GBRT|rt_EW>>\%). For the 10-year bond, <<rt|n_pos_rt_10:.0f>> of <<rt|n_models:.0f>> models remain positive. Part of the macro gain is a revision artefact, in line with \citet{ghysels2018}.
+
+\begin{table}[t]
+\centering\small
+\caption{Revised versus real-time macro data: $R^2_{\mathrm{OOS}}$ (\%), forecasts 2000:01--2024:12}\label{tab:rt}
+\input{tables/tab_realtime.tex}
+\begin{minipage}{0.75\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forward-spread design. \emph{Revised}: FRED-MD vintage 2026:10. \emph{Real time}: at each origin the vintage published that month (latest observation one month earlier). Stars as in Table~\ref{tab:rep}.
+\end{minipage}
+\end{table}
+
+\subsection{Economic value}
+Table~\ref{tab:econ} turns 10-year forecasts into duration positions. Over 1990--2025 the historical-mean investor earns a Sharpe ratio of <<econ|US|1990--2025|10|HM|sharpe:.2f>>. The group-ensemble network raises it to <<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|sharpe:.2f>>, adds <<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|cer_gain_0:.0f>> basis points (bp) a year of certainty-equivalent return ($p=<<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|p_cer:.3f>>$) and cuts the maximum drawdown from <<econ|US|1990--2025|10|HM|mdd*100:.0f>>\% to <<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|mdd*100:.0f>>\%. Its break-even cost, <<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|breakeven_bps:.0f>> bp per unit traded, is far above the few basis points that trading Treasury notes costs; at 5 bp the gain is still <<econ|US|1990--2025|10|NN group-ensemble [fwd+macro]|cer_gain_5:.0f>> bp. Extra trees with macro data deliver a similar gain (<<econ|US|1990--2025|10|Extra trees [fwd+macro]|cer_gain_0:.0f>> bp) with higher volatility.
+
+The 2019--2025 window is the real test. Buy-and-hold lost <<econ|US|2019--2025|10|Buy & hold|cer_gain_0:.0f%abs>> bp a year relative to the benchmark, and the linear and one-layer forward-rate models lost <<econ|US|2019--2025|10|NN-1 (3) [fwd]|cer_gain_0:.0f%abs>>--<<econ|US|2019--2025|10|PCR-3 [fwd]|cer_gain_0:.0f%abs>> bp. The macro-augmented extra trees and network gained <<econ|US|2019--2025|10|Extra trees [fwd+macro]|cer_gain_0:.0f>> and <<econ|US|2019--2025|10|NN group-ensemble [fwd+macro]|cer_gain_0:.0f>> bp, largely because the positions opened in 2021 carried about half the benchmark's duration (average weight <<w2021|macro|NN group-ensemble:.2f>> against <<w2021|yields|HM:.2f>>) into the 2022 sell-off (Figure~\ref{fig:strategy}). In Germany, extra trees raise the Sharpe ratio from <<econ|DE|1990--2025|10|HM|sharpe:.2f>> to <<econ|DE|1990--2025|10|Extra trees [fwd]|sharpe:.2f>> and the maximum drawdown falls from <<econ|DE|1990--2025|10|HM|mdd*100:.0f>>\% to <<econ|DE|1990--2025|10|Extra trees [fwd]|mdd*100:.0f>>\%. Over the full sample there is no meaningful value at the 2-year maturity (Annex Table~\ref{tab:econ2}), where premia are small relative to forecast noise.
+
+\textbf{What the network uses.} Gradient-based sensitivities (Figure~\ref{fig:imp}) attribute <<imp|Forward spreads*100:.0f>>\% of the group-ensemble's input sensitivity to the forward spreads, <<imp|Labour market*100:.0f>>\% to the labour market and <<imp|Interest & exchange rates*100:.0f>>\% to interest and exchange rates, with no group dominating in any year. This is consistent with the counter-cyclical premium of \citet{ludvigson2009}, whose real-activity factor loads on employment.
+
+\begin{table}[t]
+\centering\small
+\caption{Economic value: mean-variance timing of the 10-year bond ($\gamma=5$)}\label{tab:econ}
+\resizebox{\textwidth}{!}{\input{tables/tab_econ_10y.tex}}
+\begin{minipage}{\textwidth}\footnotesize\vspace{3pt}
+\emph{Notes:} Forward-spread design. Returns in excess of the one-year bond, annualised; twelve overlapping one-year cohorts. Turnover: gross notional traded per year. $\Delta$CER$_0$: certainty-equivalent gain over the historical-mean (HM) strategy before costs, with one-sided Diebold--Mariano-type test (Newey--West, 12 lags). Break-even: one-way cost (bp of notional) at which $\Delta$CER is zero; $>$500 means the strategy trades less than HM, so costs widen its advantage. Buy \& hold: constant weight of one.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_strategy.pdf}
+\caption{Cumulative excess return of 10-year bond timing strategies, US, 1990--2025, before costs. Shaded: NBER recessions.}\label{fig:strategy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_importance.pdf}
+\caption{Share of input sensitivity (mean absolute gradient) of the group-ensemble network by input group, US, forward spreads and macro data, by re-estimation year.}\label{fig:imp}
+\end{figure}
